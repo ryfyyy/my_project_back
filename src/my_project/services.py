@@ -1,9 +1,9 @@
 from fastapi import HTTPException
 
-from my_project.models import User, UserRole
+from my_project.models import User, UserRole, Pet
 
-from my_project.repositories import UserRepository
-from my_project.schemas import UserCreate
+from my_project.repositories import UserRepository, PetRepository
+from my_project.schemas import UserCreate, PetCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 
 class UserService:
@@ -43,5 +43,29 @@ class UserService:
 
     async def get_by_role(self, role: UserRole, session:AsyncSession):
         return await self.__user_repository.get_by_role(role, session)
+
+
+class PetService:
+    def __init__(self, pet_repository: PetRepository):
+        self.__pet_repository = pet_repository
+
+    async def create_pet(self, pet: PetCreate, session: AsyncSession):
+        model = Pet(
+            name=pet.name,
+            age=pet.age,
+            breed=pet.breed,
+            owner_id=pet.owner_id,
+        )
+        await self.__pet_repository.save(model, session)
+        return model
+
+    async def get_all(self, session: AsyncSession):
+        return await self.__pet_repository.get_all(session)
+
+    async def get_by_id(self, id: int, session: AsyncSession):
+        pet = await self.__pet_repository.get_by_id(id, session)
+        if pet is None:
+            raise HTTPException(404)
+        return pet
 
         

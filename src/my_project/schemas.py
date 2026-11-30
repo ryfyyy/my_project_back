@@ -30,7 +30,15 @@ class Pet(BaseModel):
     age: int
     breed: str
 
-class PetResponce(BaseModel):
+class PetCreate(BaseModel):
     name: str
     age: int
     breed: str
+    owner_id: int
+
+class PetResponce(BaseModel):
+    id: int
+    name: str
+    age: int
+    breed: str
+    owner_id: int
