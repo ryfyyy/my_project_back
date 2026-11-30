@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from my_project.models import User
+from my_project.models import User, UserRole
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +19,11 @@ class UserRepository:
     async def get_all(self, session: AsyncSession): 
         # return list(self.__table.values())
         q = select(User).order_by(User.id)
+        s = await session.execute(q)
+        return list(s.scalars().all())
+
+    async def get_by_role(self, role: UserRole, session: AsyncSession):
+        q = select(User).where(User.role == role).order_by(User.id)
         s = await session.execute(q)
         return list(s.scalars().all())
 

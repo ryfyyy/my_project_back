@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession, async_session, async_sessionmaker
+from my_project.models import UserRole
 from my_project.schemas import StatusResponce, User, UserCreate, UserResponce, Pet, PetResponce
 from my_project.services import UserService
 
@@ -57,10 +58,16 @@ async def get_all(user_service:UserServiceDep, session: SessionDep):
     users = await user_service.get_all(session)
     return users
 
+@router.get("/users/admins")
+async def get_admins(user_service:UserServiceDep, session: SessionDep):
+    users = await user_service.get_by_role(UserRole.ADMIN, session)
+    return users
+
 @router.get("/users/{id}")
 async def get_user_by_id(id:int, user_service:UserServiceDep, session: SessionDep):
     user = await user_service.get_by_id(id, session)
     return UserResponce(
         name = user.name,
-        email = user.email
+        email = user.email,
+        role = user.role
     )

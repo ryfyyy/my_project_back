@@ -41,4 +41,7 @@ class UserService:
     async def get_all(self, session:AsyncSession): 
         return await self.__user_repository.get_all(session)
 
+    async def get_by_role(self, role: UserRole, session:AsyncSession):
+        return await self.__user_repository.get_by_role(role, session)
+
         
