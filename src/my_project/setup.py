@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
      from my_project.db import engine, init_db, session
