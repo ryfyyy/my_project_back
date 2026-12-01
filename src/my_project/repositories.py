@@ -13,6 +13,13 @@ class UserRepository:
         session.add(user)
         await session.commit()
 
+    async def exist_by_id(self, id:int, session: AsyncSession):
+        q = select(
+             select(User).where(User.id == id).exists(),
+        )
+        s = await session.execute(q)
+        return s.scalar_one()
+
     async def get_by_id(self, id:int, session: AsyncSession) :
          return await session.get(User, id)
 

@@ -34,3 +34,12 @@ class PetResponce(BaseModel):
     name: str
     age: int
     breed: str
+
+class ArticleCreate(BaseModel):
+    title:str
+    content:str
+
+class ArticleResponse(BaseModel):
+    id: int
+    title: str
+    content: str

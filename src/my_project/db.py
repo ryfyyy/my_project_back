@@ -1,4 +1,4 @@
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine, AsyncAttrs
 
 from sqlalchemy.orm import DeclarativeBase
 
@@ -8,10 +8,10 @@ engine = create_async_engine(DB_URL)
 
 session = async_sessionmaker(engine)
 
-class Base(DeclarativeBase): ...
+class Base(DeclarativeBase, AsyncAttrs): ...
 
 
 async def init_db():
-    from my_project.models import User #noqa: F401
+    from my_project.models import Article, User #noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

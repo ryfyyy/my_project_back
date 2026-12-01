@@ -3,18 +3,23 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession, async_session, async_sessionmaker
-from my_project.models import UserRole
-from my_project.schemas import StatusResponce, User, UserCreate, UserResponce, Pet, PetResponce
-from my_project.services import UserService
+from my_project.models import Article, UserRole
+from my_project.schemas import ArticleCreate, StatusResponce, User, UserCreate, UserResponce, Pet, PetResponce
+from my_project.services import ArticleService, UserService
 
 
 router = APIRouter()
 
+
 def get_user_service(request: Request):
     return request.app.state.user_service
 
+def get_article_service(request: Request):
+    return request.app.state.article_service
+
 type UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
+type ArticleServiceDep = Annotated[ArticleService, Depends(get_article_service)]
 async def get_session(request:Request):
     session: async_sessionmaker[AsyncSession] = request.app.state.session
     async with session.begin() as sess:
@@ -49,6 +54,7 @@ type SessionDep = Annotated[AsyncSession, Depends(get_session)]
 def get_status():
     return StatusResponce(status='ok')
 
+
 @router.post('/signup', status_code = 201)
 async def signup(user: UserCreate, user_service:UserServiceDep, session: SessionDep):
     await user_service.signup(user, session)
@@ -71,3 +77,16 @@ async def get_user_by_id(id:int, user_service:UserServiceDep, session: SessionDe
         email = user.email,
         role = user.role
     )
+
+@router.post("/users/{user_id}/articles", status_code = status.HTTP_201_CREATED)
+async def create_article(
+    user_id: int,
+    body: ArticleCreate, 
+    session: SessionDep,
+    service: ArticleServiceDep):
+        await service.create(user_id, body, session)
+    
+
+@router.get('/users/{user_id}/articles')
+async def get_all_articles(user_id: int, session: SessionDep, service: ArticleServiceDep):
+    return await service.get_by_user(user_id, session)
